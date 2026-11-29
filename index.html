@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!--
+  ==========================================================================
+  កម្មវិធីគ្រប់គ្រងចំណតផ្ញើម៉ូតូ និងឡាន (Parking Management App)
+  --------------------------------------------------------------------------
+  ឯកសារ៖
+    index.html   — រចនាសម្ព័ន្ធទំព័រ (HTML) ← ឯកសារនេះ
+    css/style.css — រចនាប័ទ្ម ពណ៌ និងការបត់បែនតាមអេក្រង់
+    js/app.js     — តក្កវិជ្ជា៖ ទិន្នន័យ ការគណនាតម្លៃ ការរក្សាទុក ការបង្ហាញ
+  របៀបប្រើ៖ បើក index.html ក្នុង Chrome / Edge / Firefox គឺប្រើបានភ្លាម។
+  ==========================================================================
+-->
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <!-- ធ្វើឲ្យទំព័របត់បែនតាមទំហំទូរស័ព្ទ -->
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>គ្រប់គ្រងចំណតផ្ញើ</title>
+
+  <!-- ពុម្ពអក្សរ៖ Kantumruy Pro (ខ្មែរ) និង Space Grotesk (លេខ/កូដ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======================================================================
+     ១. បណ្ណាល័យរូប Icon (SVG symbols)
+     គូរម្ដងនៅទីនេះ រួចហៅប្រើគ្រប់កន្លែងដោយ <svg><use href="#i-moto"/></svg>
+     ====================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- ម៉ូតូ -->
+  <symbol id="i-moto" viewBox="0 0 42 28">
+    <circle cx="8" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <circle cx="34" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M8 20h10l6-9h7l3 9M24 11l-3-5h-5M31 11l2-4h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <!-- ឡាន -->
+  <symbol id="i-car" viewBox="0 0 42 28">
+    <path d="M3 19v-5l5-1 5-7h15l7 7 4 1v5z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="11" cy="20" r="4" fill="currentColor"/>
+    <circle cx="31" cy="20" r="4" fill="currentColor"/>
+  </symbol>
+  <!-- សំបុត្រ (ផ្ទាំងតុបញ្ជរ) -->
+  <symbol id="i-tk" viewBox="0 0 24 24">
+    <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+  <!-- ក្រាហ្វ (ផ្ទាំងរបាយការណ៍) -->
+  <symbol id="i-ch" viewBox="0 0 24 24">
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <!-- ការកំណត់ -->
+  <symbol id="i-set" viewBox="0 0 24 24">
+    <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <!-- ព្រួញចូល / ចេញ -->
+  <symbol id="i-in" viewBox="0 0 24 24">
+    <path d="M12 4v12M6 10l6 6 6-6M4 20h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-out" viewBox="0 0 24 24">
+    <path d="M12 20V8M6 14l6-6 6 6M4 4h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <!-- លុយ -->
+  <symbol id="i-cash" viewBox="0 0 24 24">
+    <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+  </symbol>
+  <!-- ស្វែងរក -->
+  <symbol id="i-q" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M16 16l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- ======================================================================
+     ២. របារខាងលើ (App bar) — ឡូហ្គោ ម៉ោង ស្ថានភាព និងម៉ឺនុយ
+     ====================================================================== -->
+<div class="bar">
+  <div class="wrap">
+    <div class="logo">P</div>
+    <div class="brand">
+      <b>ចំណតផ្ញើម៉ូតូ និងឡាន</b>
+      <span id="clock"></span>                <!-- app.js បំពេញថ្ងៃ/ម៉ោង -->
+    </div>
+    <div class="live">
+      <i class="dot off" id="dot"></i>         <!-- ចំណុចបៃតង = បានភ្ជាប់ -->
+      <span id="mode">កំពុងភ្ជាប់...</span>
+    </div>
+    <!-- ម៉ឺនុយ៖ ប្រើ hash (#desk ...) ដើម្បីប្តូរផ្ទាំង -->
+    <nav id="nav">
+      <a href="#desk"><svg><use href="#i-tk"/></svg>តុបញ្ជរ</a>
+      <a href="#report"><svg><use href="#i-ch"/></svg>របាយការណ៍</a>
+      <a href="#settings"><svg><use href="#i-set"/></svg>ការកំណត់</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- ប្រអប់សារជូនដំណឹង (លាក់ពេលទទេ) -->
+  <p class="note" id="note"></p>
+
+  <!-- ====================================================================
+       ៣. ផ្ទាំងតុបញ្ជរ (Desk) — ទទួលចូល / ចេញ / តារាងកំពុងផ្ញើ
+       ==================================================================== -->
+  <section id="v-desk">
+    <!-- កាតស្ថិតិ ៤ (app.js → renderStats) -->
+    <div class="kpi" id="stats"></div>
+
+    <div class="grid">
+      <!-- ៣.១ ទម្រង់ទទួលចូល -->
+      <form class="card" id="fIn" autocomplete="off">
+        <div class="ch">
+          <div class="ico"><svg><use href="#i-in"/></svg></div>
+          <div><h2>ទទួលយានជំនិះចូល</h2><p>ចុច Enter ដើម្បីចេញសំបុត្រភ្លាម</p></div>
+        </div>
+
+        <!-- ជ្រើសប្រភេទយាន -->
+        <div class="seg" id="types">
+          <button type="button" data-t="moto" class="on"><svg><use href="#i-moto"/></svg>ម៉ូតូ</button>
+          <button type="button" data-t="car"><svg><use href="#i-car"/></svg>ឡាន</button>
+        </div>
+
+        <label for="plate">ផ្លាកលេខ</label>
+        <input id="plate" class="plate" placeholder="ឧ. 2AB-1234 (មិនចាំបាច់)">
+
+        <label for="nt">កំណត់សម្គាល់</label>
+        <input id="nt" placeholder="ឧ. Dream ខ្មៅ · ផ្ញើមួក ១">
+
+        <div class="row"><button class="yel wide" type="submit">ចេញសំបុត្រ</button></div>
+
+        <!-- សំបុត្រដែលទើបចេញ (app.js បង្ហាញ) -->
+        <div id="stub"></div>
+      </form>
+
+      <!-- ៣.២ ផ្នែកចេញ និងគិតប្រាក់ -->
+      <div class="card">
+        <div class="ch">
+          <div class="ico dk"><svg><use href="#i-out"/></svg></div>
+          <div><h2>ចេញ និងគិតប្រាក់</h2><p>ស្វែងរកតាមលេខសំបុត្រ ឬផ្លាកលេខ</p></div>
+        </div>
+        <div class="srch">
+          <svg><use href="#i-q"/></svg>
+          <input id="q" placeholder="ឧ. M29-4821 ឬ 1234" autocomplete="off" aria-label="ស្វែងរក">
+        </div>
+        <div class="res" id="res"></div>    <!-- លទ្ធផលស្វែងរក -->
+        <div id="rcpt"></div>               <!-- វិក្កយបត្រ -->
+      </div>
+    </div>
+
+    <!-- ៣.៣ តារាងយានកំពុងផ្ញើ -->
+    <div class="card">
+      <div class="th">
+        <h2 id="pTitle">កំពុងផ្ញើ</h2>
+        <div class="filt">
+          <div class="chips" id="pType">
+            <button class="on" data-v="">ទាំងអស់</button>
+            <button data-v="moto">ម៉ូតូ</button>
+            <button data-v="car">ឡាន</button>
+          </div>
+          <input id="pq" placeholder="ត្រងតាមលេខ ឬសម្គាល់..." aria-label="ត្រង">
+        </div>
+      </div>
+      <div id="parked"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       ៤. ផ្ទាំងរបាយការណ៍ចំណូល
+       ==================================================================== -->
+  <section id="v-report" class="hide">
+    <div class="card">
+      <div class="th">
+        <h2>ចំណូលប្រចាំថ្ងៃ</h2>
+        <div class="filt">
+          <input type="date" id="day" aria-label="ថ្ងៃ" style="width:190px">
+          <button id="csv" class="sm go" style="min-height:46px">ចម្លង CSV</button>
+        </div>
+      </div>
+      <div class="rk" id="kpis"></div>
+      <h2 style="font-size:16px">ចំណូល ៧ ថ្ងៃ</h2>
+      <div class="chart" id="bars"></div>
+      <h2 style="font-size:16px;margin-bottom:10px">កំណត់ត្រាប្រចាំថ្ងៃ</h2>
+      <div id="hist"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       ៥. ផ្ទាំងការកំណត់តម្លៃ និងចំណុះ
+       ==================================================================== -->
+  <section id="v-settings" class="hide">
+    <form class="card" id="fCfg">
+      <div class="ch">
+        <div class="ico"><svg><use href="#i-set"/></svg></div>
+        <div><h2>តម្លៃផ្ញើ និងចំណុះចំណត</h2>
+          <p>តម្លៃដំបូងសម្រាប់ម៉ោងដំបូង · បូកតាមម៉ោងបន្ថែម · មិនលើសអតិបរមា/២៤ម៉ោង។ តម្លៃស្រាប់ជាគំរូ។</p></div>
+      </div>
+      <div id="cfgBox"></div>
+      <div class="row"><button class="go" type="submit">រក្សាទុកការកំណត់</button></div>
+    </form>
+  </section>
+</main>
+
+<!-- សារលេចឡើងខាងក្រោម + ប៊ូតុង «មិនធ្វើវិញ» -->
+<div id="toast" role="status"><span id="tmsg"></span><button class="yel" id="undo">មិនធ្វើវិញ</button></div>
+
+<!-- ប្រអប់បញ្ជាក់ (ជំនួស confirm() របស់ browser) -->
+<div id="dlg">
+  <div class="card">
+    <h2 style="margin-bottom:8px">បញ្ជាក់</h2>
+    <p id="dmsg" style="margin:0;color:var(--mut)"></p>
+    <div class="row"><button class="go" id="dok">យល់ព្រម</button><button class="ghost" id="dno">បោះបង់</button></div>
+  </div>
+</div>
+
+<!-- JavaScript ដាក់ចុងក្រោយ ដើម្បីឲ្យ HTML ផ្ទុករួចសិន -->
+<script src="js/app.js"></script>
+</body>
+</html>

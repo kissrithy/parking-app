@@ -1,0 +1,326 @@
+/* ==========================================================================
+   style.css — រចនាប័ទ្មកម្មវិធីគ្រប់គ្រងចំណតផ្ញើ
+   --------------------------------------------------------------------------
+   ១. អថេរពណ៌ (Theme variables)   ៦. វិក្កយបត្រ និងលទ្ធផលស្វែងរក
+   ២. មូលដ្ឋាន (Base)               ៧. តារាង និងស្លាក
+   ៣. របារខាងលើ (App bar)          ៨. របាយការណ៍ និងការកំណត់
+   ៤. កាតស្ថិតិ                     ៩. Toast និង Dialog
+   ៥. ទម្រង់ ប៊ូតុង សំបុត្រ         ១០. Responsive (ទូរស័ព្ទ / tablet)
+   ========================================================================== */
+
+/* ---------- ១. អថេរពណ៌ ----------
+   light-dark(ពណ៌ភ្លឺ, ពណ៌ងងឹត) ប្តូរស្វ័យប្រវត្តិតាមការកំណត់ប្រព័ន្ធ។
+   ចង់ប្តូរពណ៌មេ → កែ --yel តែមួយកន្លែង។ */
+:root {
+  color-scheme: light dark;
+  --bg:    light-dark(#f2f3f5, #0e1012);   /* ផ្ទៃខាងក្រោយទំព័រ */
+  --ink:   light-dark(#121417, #eef0f2);   /* ពណ៌អក្សរ */
+  --panel: light-dark(#fff, #181b1f);      /* ផ្ទៃកាត */
+  --soft:  light-dark(#f5f6f8, #1f2328);   /* ផ្ទៃស្រាល (input, chip) */
+  --line:  light-dark(#e4e6ea, #2a2f35);   /* បន្ទាត់ខណ្ឌ */
+  --mut:   light-dark(#6b7079, #9aa0a8);   /* អក្សររង */
+  --asp:   #15171a;                        /* ពណ៌កៅស៊ូផ្លូវ */
+  --yel:   #ffcc1a;                        /* ពណ៌លឿងគំនូសផ្លូវ = ពណ៌មេ */
+  --yel2:  light-dark(#fff4cc, #3a3112);
+  --red:   light-dark(#d93a1f, #ff7a5c);   /* ព្រមាន / លើស ២៤ម៉ោង */
+  --redbg: light-dark(#fde8e4, #3a1d17);
+  --grn:   light-dark(#178a4c, #5fd08f);
+  --sh: light-dark(0 1px 2px #0000000d, 0 1px 2px #0006),
+        light-dark(0 8px 24px -12px #0000002e, 0 8px 24px -12px #000a);  /* ស្រមោលកាត */
+  --r: 18px;                                /* ជ្រុងមូលកាត */
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark]  { color-scheme: dark; }
+
+/* ---------- ២. មូលដ្ឋាន ---------- */
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 "Kantumruy Pro", system-ui, sans-serif;
+  overflow-x: clip;
+}
+.num { font-family: "Space Grotesk", "Kantumruy Pro", sans-serif; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(3vw, 14px); }
+main { padding: 20px 0 40px; }
+.hide { display: none !important; }
+.scroll { overflow-x: auto; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.mut { color: var(--mut); font-size: 13px; }
+
+/* ---------- ៣. របារខាងលើ (នៅជាប់ខាងលើពេល scroll) ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  background: color-mix(in srgb, var(--asp) 92%, transparent);
+  backdrop-filter: blur(12px);
+  color: #f3f4f6;
+}
+.bar .wrap { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
+  background: var(--yel); color: var(--asp);
+  display: grid; place-items: center;
+  font: 700 22px "Space Grotesk", sans-serif;
+}
+.brand { flex: 1; }
+.brand b { display: block; font-size: 17px; line-height: 1.2; }
+.brand span { font-size: 13px; color: #9aa0a8; }
+
+/* ម៉ឺនុយបែប segmented control */
+nav { display: flex; gap: 4px; background: #ffffff14; padding: 4px; border-radius: 14px; }
+nav a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; min-height: 40px; border-radius: 10px;
+  color: #c9cdd2; text-decoration: none; font-weight: 600; font-size: 15px;
+  transition: background .2s, color .2s;
+}
+nav a svg { width: 18px; height: 18px; }
+nav a.on { background: var(--yel); color: var(--asp); }   /* ផ្ទាំងសកម្ម */
+
+/* ស្ថានភាពភ្ជាប់ */
+.live { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9aa0a8; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #5fd08f; box-shadow: 0 0 0 4px #5fd08f33; }
+.dot.off { background: var(--yel); box-shadow: 0 0 0 4px #ffcc1a33; }
+
+.note {
+  margin: 0 0 16px; padding: 12px 16px; border-radius: 12px;
+  background: var(--yel2); font-size: 14px;
+}
+.note:empty { display: none; }
+
+/* ---------- ៤. កាតស្ថិតិ ---------- */
+.kpi, .rk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.k {
+  background: var(--panel); border-radius: var(--r); box-shadow: var(--sh);
+  padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+}
+.k .tx { flex: 1; }
+.k span { display: block; font-size: 13px; color: var(--mut); }
+.k b { display: block; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; white-space: nowrap; }
+.k small { font-size: 13px; color: var(--mut); }
+.rk .k { background: var(--soft); box-shadow: none; }
+.rk .k .ico { background: var(--panel); }
+
+/* រង្វង់ភាគរយ — SVG បង្វិល -90° ឲ្យចាប់ផ្តើមពីខាងលើ */
+.ring { width: 58px; height: 58px; flex: none; position: relative; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring em { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px "Space Grotesk", sans-serif; font-style: normal; }
+
+.ico { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--soft); flex: none; }
+.ico svg { width: 24px; height: 24px; }
+
+/* ---------- ៥. កាត ទម្រង់ ប៊ូតុង ---------- */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.card { background: var(--panel); border-radius: var(--r); box-shadow: var(--sh); padding: 22px; }
+h2 { font-size: 19px; margin: 0; line-height: 1.3; font-weight: 700; }
+
+/* ក្បាលកាត (icon + ចំណងជើង) */
+.ch { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.ch .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--yel); color: var(--asp); }
+.ch .ico.dk { background: var(--asp); color: var(--yel); }
+.ch p { margin: 0; font-size: 13px; color: var(--mut); }
+
+label { display: block; font-size: 14px; color: var(--mut); margin: 14px 0 6px; font-weight: 500; }
+input, select {
+  width: 100%; font: inherit; font-size: 16px;      /* 16px ការពារ iPhone ពង្រីកដោយស្វ័យប្រវត្តិ */
+  padding: 11px 14px; min-height: 48px;
+  border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--soft); color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+input:focus, select:focus { outline: none; border-color: var(--yel); background: var(--panel); box-shadow: 0 0 0 4px #ffcc1a33; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+
+/* ប្រអប់ផ្លាកលេខ — រចនាដូចផ្លាកលេខពិត */
+.plate {
+  font: 700 22px "Space Grotesk", "Kantumruy Pro", sans-serif;
+  letter-spacing: .06em; text-transform: uppercase; text-align: center;
+  background: var(--panel); border: 2.5px solid var(--ink); border-radius: 10px; min-height: 58px;
+}
+.plate::placeholder { letter-spacing: 0; font: 500 16px "Kantumruy Pro", sans-serif; color: var(--mut); }
+
+/* ប្រអប់ស្វែងរកមាន icon */
+.srch { position: relative; }
+.srch svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--mut); }
+.srch input { padding-left: 44px; font-size: 17px; }
+
+button {
+  font: inherit; font-weight: 600; min-height: 48px; padding: 10px 20px;
+  border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--panel); color: var(--ink); cursor: pointer;
+  transition: transform .1s, background .15s;
+}
+button:active { transform: scale(.98); }
+.go    { background: var(--asp); color: #fff; border-color: var(--asp); }   /* ប៊ូតុងខ្មៅ */
+.yel   { background: var(--yel); color: var(--asp); border-color: var(--yel); } /* ប៊ូតុងលឿង */
+.ghost { background: transparent; border-color: transparent; color: var(--mut); }
+.wide  { width: 100%; font-size: 17px; min-height: 54px; }
+.sm    { min-height: 38px; padding: 6px 14px; font-size: 14px; border-radius: 10px; }
+
+/* ប៊ូតុងជ្រើសម៉ូតូ / ឡាន */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--soft); padding: 6px; border-radius: 16px; }
+.seg button {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 62px; font-size: 17px; border: 0; background: transparent; color: var(--mut); border-radius: 12px;
+}
+.seg button svg { width: 40px; height: 26px; }
+.seg button.on { background: var(--panel); color: var(--ink); box-shadow: var(--sh); }
+.seg button.on svg { color: #e0a800; }
+
+/* សំបុត្រ — mask ចោះរន្ធរង្វង់សងខាង ដូចសំបុត្រក្រដាស */
+.stub {
+  margin-top: 18px; background: var(--asp); color: #f3f4f6;
+  border-radius: 16px; position: relative; overflow: hidden;
+  -webkit-mask:
+    radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.stub .top { padding: 18px 22px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.stub .lbl { font-size: 12px; color: #9aa0a8; }
+.stub .code { font: 700 clamp(32px, 5vw, 44px)/1.05 "Space Grotesk", sans-serif; color: var(--yel); letter-spacing: .02em; }
+.stub .bt {
+  border-top: 2px dashed #ffffff26;            /* បន្ទាត់ចំណុចកាត់សំបុត្រ */
+  padding: 14px 22px 18px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-size: 14px;
+}
+.stub .bt b { display: block; font-size: 15px; color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+.stub svg.v { width: 52px; height: 34px; color: var(--yel); flex: none; }
+
+/* ---------- ៦. លទ្ធផលស្វែងរក និងវិក្កយបត្រ ---------- */
+.res { display: grid; gap: 8px; margin-top: 12px; }
+.res button { display: flex; align-items: center; gap: 12px; text-align: left; font-weight: 500; padding: 10px 14px; background: var(--soft); border-color: transparent; }
+.res button:hover { border-color: var(--yel); }
+.res .av, .vc .av { border-radius: 10px; display: grid; place-items: center; flex: none; }
+.res .av { width: 38px; height: 38px; background: var(--panel); }
+.res .av svg { width: 26px; height: 18px; }
+.res .m { flex: 1; }
+.res .m b { display: block; }
+.res .m span { font-size: 13px; color: var(--mut); }
+
+.rc { margin-top: 16px; border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; }
+.rc .hd { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--soft); }
+.rc .hd b { font: 700 24px "Space Grotesk", sans-serif; }
+.rc dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; padding: 14px 18px; font-size: 15px; }
+.rc dt { color: var(--mut); }
+.rc dd { margin: 0; text-align: right; }
+.rc .act { padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+
+/* ប្រអប់សរុបប្រាក់ពណ៌លឿង */
+.total {
+  margin: 0 18px; padding: 16px 18px; background: var(--yel); color: var(--asp); border-radius: 14px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.total span { font-weight: 600; }
+.total b { font: 700 clamp(30px, 4.5vw, 40px)/1 "Space Grotesk", sans-serif; white-space: nowrap; }
+
+/* ប៊ូតុងបិទ/បើក (switch) សម្រាប់បាត់សំបុត្រ */
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px 0; color: var(--ink); font-size: 15px; margin: 0; }
+.sw input { appearance: none; width: 46px; height: 28px; min-height: 0; padding: 0; border-radius: 99px; background: var(--line); border: 0; position: relative; cursor: pointer; flex: none; }
+.sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: left .2s; }
+.sw input:checked { background: var(--red); }
+.sw input:checked::after { left: 21px; }
+
+.empty { color: var(--mut); font-size: 15px; padding: 26px 10px; text-align: center; }
+.empty svg { display: block; margin: 0 auto 8px; width: 56px; height: 36px; opacity: .4; }
+
+/* ---------- ៧. តារាង តម្រង ស្លាក ---------- */
+.th { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.filt { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.filt input { width: 220px; min-height: 46px; }
+.chips { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 12px; }
+.chips button { min-height: 38px; padding: 4px 14px; border: 0; background: transparent; color: var(--mut); font-size: 14px; border-radius: 9px; }
+.chips button.on { background: var(--panel); color: var(--ink); box-shadow: var(--sh); }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+th { text-align: left; font-size: 13px; color: var(--mut); font-weight: 500; padding: 10px 12px; background: var(--soft); }
+th:first-child { border-radius: 10px 0 0 10px; }
+th:last-child  { border-radius: 0 10px 10px 0; }
+td { border-bottom: 1px solid var(--line); padding: 12px; vertical-align: middle; }
+tbody tr:hover td { background: var(--soft); }
+td.n, th.n { text-align: right; white-space: nowrap; }       /* ជួរឈរលេខ តម្រៀបស្តាំ */
+
+.vc { display: flex; align-items: center; gap: 10px; }
+.vc .av { width: 34px; height: 34px; background: var(--soft); }
+.vc .av svg { width: 24px; height: 16px; }
+.cd { font: 700 15px "Space Grotesk", sans-serif; }
+
+.pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--mut); white-space: nowrap; }
+.pill.red { background: var(--redbg); color: var(--red); }
+.pill.grn { background: light-dark(#e2f5ea, #16301f); color: var(--grn); }
+
+/* ---------- ៨. ក្រាហ្វរបាយការណ៍ និងការកំណត់ ---------- */
+.chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 190px; margin: 8px 0 24px; padding-top: 10px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.col i { width: 100%; max-width: 56px; background: var(--soft); border-radius: 10px 10px 4px 4px; min-height: 4px; transition: height .4s; }
+.col.cur i { background: var(--yel); }                       /* ថ្ងៃដែលបានជ្រើស */
+.col em { font-style: normal; font-size: 12px; color: var(--mut); white-space: nowrap; }
+.col b { font: 600 12px "Space Grotesk", sans-serif; white-space: nowrap; }
+
+.cfg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.sec { padding: 18px 0; border-top: 1px solid var(--line); }
+.sec:first-of-type { border-top: 0; padding-top: 4px; }
+.prev { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+/* ---------- ៩. Toast និង Dialog ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 9;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--asp); color: #fff; padding: 8px 8px 8px 18px; border-radius: 14px;
+  display: flex; gap: 14px; align-items: center; box-shadow: 0 12px 32px #0006; max-width: 92vw;
+  transition: .25s;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#toast button { min-height: 38px; padding: 4px 14px; font-size: 14px; white-space: nowrap; flex: none; }
+
+#dlg { position: fixed; inset: 0; background: #0009; backdrop-filter: blur(4px); display: none; place-items: center; z-index: 10; padding: 16px; }
+#dlg.on { display: grid; }
+#dlg .card { max-width: 400px; width: 100%; }
+
+/* ---------- ១០. Responsive ---------- */
+/* Tablet */
+@media (max-width: 900px) {
+  .kpi, .rk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .cfg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live { display: none; }
+}
+/* ទូរស័ព្ទ៖ ម៉ឺនុយទៅនៅខាងក្រោមអេក្រង់ */
+@media (max-width: 700px) {
+  nav {
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 6;
+    background: var(--asp); box-shadow: 0 10px 30px #0006;
+    justify-content: space-around; padding: 6px; border-radius: 18px;
+  }
+  nav a { flex: 1; flex-direction: column; gap: 2px; font-size: 12px; padding: 6px 4px; justify-content: center; min-height: 54px; }
+  nav a svg { width: 22px; height: 22px; }
+  body { padding-bottom: 86px; }
+  #toast { bottom: 96px; }
+  .bar .wrap { min-height: 60px; }
+}
+/* ទូរស័ព្ទតូច៖ តារាង → កាត (app.js ដាក់ data-l ឲ្យក្រឡានីមួយៗ) */
+@media (max-width: 600px) {
+  .k { padding: 12px 14px; gap: 10px; }
+  .ring { width: 46px; height: 46px; }
+  .ico { width: 40px; height: 40px; }
+  .card { padding: 16px; }
+  table { font-size: 14px; }
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .stack td { display: flow-root; border: 0; padding: 3px 0; padding-inline-start: 7.5em; text-align: start; }
+  .stack td::before { content: attr(data-l); float: inline-start; width: 7em; margin-inline-start: -7.5em; color: var(--mut); font-size: 13px; }
+  .stack td:empty { display: none; }
+  .filt, .filt input { width: 100%; }
+  .stub .bt { grid-template-columns: 1fr 1fr; }
+  .chart { gap: 6px; }
+  .col b { font-size: 10px; }
+}
+
+/* ចលនាលេចឡើង (បិទពេលអ្នកប្រើមិនចង់បានចលនា) */
+@media (prefers-reduced-motion: no-preference) {
+  .stub.new, .rc { animation: pop .35s cubic-bezier(.2, .8, .3, 1.2); }
+  @keyframes pop { from { transform: translateY(10px) scale(.98); opacity: 0; } }
+}
