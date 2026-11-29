@@ -10,6 +10,6 @@
    បើទុកទទេ កម្មវិធីនឹងរក្សាទុកក្នុង browser (localStorage) ជំនួសវិញ។
    ========================================================================== */
 window.PARKING_CONFIG = {
-  supabaseUrl: '',       // ឧ. 'https://abcdefghijklm.supabase.co'
+  supabaseUrl: 'https://vcmjovklosqhkqbnheux.supabase.co',
   supabaseAnonKey: ''    // ឧ. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....'
 };
