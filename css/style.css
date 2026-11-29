@@ -280,6 +280,13 @@ td.n, th.n { text-align: right; white-space: nowrap; }       /* ជួរឈរ�
 #dlg.on { display: grid; }
 #dlg .card { max-width: 400px; width: 100%; }
 
+/* ផ្ទាំង Login */
+#login { position: fixed; inset: 0; z-index: 20; background: var(--asp); display: grid; place-items: center; padding: 16px; }
+#login.hide { display: none; }
+#login .card { width: 100%; max-width: 380px; }
+.lerr { color: var(--red); font-size: 14px; min-height: 1.4em; margin: 10px 0; }
+button:disabled { opacity: .6; cursor: wait; }
+
 /* ---------- ១០. Responsive ---------- */
 /* Tablet */
 @media (max-width: 900px) {

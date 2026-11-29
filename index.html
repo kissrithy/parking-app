@@ -7,6 +7,8 @@
     index.html   — រចនាសម្ព័ន្ធទំព័រ (HTML) ← ឯកសារនេះ
     css/style.css — រចនាប័ទ្ម ពណ៌ និងការបត់បែនតាមអេក្រង់
     js/app.js     — តក្កវិជ្ជា៖ ទិន្នន័យ ការគណនាតម្លៃ ការរក្សាទុក ការបង្ហាញ
+    js/config.js  — ការភ្ជាប់ PostgreSQL (Supabase URL + anon key)
+    supabase/schema.sql — បង្កើតតារាងក្នុង PostgreSQL
   របៀបប្រើ៖ បើក index.html ក្នុង Chrome / Edge / Firefox គឺប្រើបានភ្លាម។
   ==========================================================================
 -->
@@ -88,6 +90,8 @@
       <span id="clock"></span>                <!-- app.js បំពេញថ្ងៃ/ម៉ោង -->
     </div>
     <div class="live">
+      <span id="who"></span>
+      <button class="sm ghost hide" id="logout" type="button" style="color:#c9cdd2">ចាកចេញ</button>
       <i class="dot off" id="dot"></i>         <!-- ចំណុចបៃតង = បានភ្ជាប់ -->
       <span id="mode">កំពុងភ្ជាប់...</span>
     </div>
@@ -217,7 +221,25 @@
   </div>
 </div>
 
-<!-- JavaScript ដាក់ចុងក្រោយ ដើម្បីឲ្យ HTML ផ្ទុករួចសិន -->
+<!-- ផ្ទាំង Login បុគ្គលិក (បង្ហាញតែពេលភ្ជាប់ PostgreSQL) -->
+<div id="login" class="hide">
+  <form class="card" id="fLogin">
+    <div class="logo" style="margin-bottom:14px">P</div>
+    <h2>ចូលប្រើប្រព័ន្ធចំណត</h2>
+    <p class="mut" style="margin:4px 0 0">ប្រើគណនីបុគ្គលិកដែលម្ចាស់បានបង្កើតក្នុង Supabase</p>
+    <label for="lEmail">អ៊ីមែល</label>
+    <input id="lEmail" type="email" autocomplete="username" required>
+    <label for="lPass">ពាក្យសម្ងាត់</label>
+    <input id="lPass" type="password" autocomplete="current-password" required>
+    <p id="lErr" class="lerr"></p>
+    <button class="yel wide" id="lBtn" type="submit">ចូល</button>
+  </form>
+</div>
+
+<!-- JavaScript ដាក់ចុងក្រោយ ដើម្បីឲ្យ HTML ផ្ទុករួចសិន
+     ១. បណ្ណាល័យ Supabase (ភ្ជាប់ PostgreSQL)  ២. ការកំណត់ភ្ជាប់  ៣. កម្មវិធី -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

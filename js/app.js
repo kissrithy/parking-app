@@ -5,7 +5,7 @@
      ១. ការកំណត់ដើម និងស្ថានភាព (Config & State)
      ២. មុខងារជំនួយ (Helpers) — ទ្រង់ទ្រាយលុយ ម៉ោង រយៈពេល
      ៣. ការគណនាតម្លៃផ្ញើ — fee()
-     ៤. ការរក្សាទុកទិន្នន័យ (Storage) — server ឬ localStorage
+     ៤. ការរក្សាទុកទិន្នន័យ — PostgreSQL (Supabase) + Login ឬ localStorage
      ៥. Toast និង Dialog
      ៦. ការបង្ហាញ (Render)
      ៧. ព្រឹត្តិការណ៍ (Events) — ទទួលចូល / ចេញ / លុប / ការកំណត់
@@ -52,13 +52,13 @@ const LOCAL_KEY = 'parking-km-v1';   // ឈ្មោះកន្លែងរក�
 const S = {
   t: new Map(),               // សំបុត្រទាំងអស់៖ id → ticket
   cfg: structuredClone(DEF),  // តម្លៃបច្ចុប្បន្ន
-  mode: 'wait',               // 'wait' = កំពុងភ្ជាប់, 'db' = server, 'local' = browser
-  ok: false,                  // server បានឆ្លើយតបហើយឬនៅ
+  mode: 'wait',               // 'wait' = កំពុងភ្ជាប់/Login, 'db' = PostgreSQL, 'local' = browser
+  started: false,             // បានទាញទិន្នន័យក្រោយ Login ហើយឬនៅ
   type: 'moto',               // ប្រភេទដែលកំពុងជ្រើសពេលទទួលចូល
   sel: null,                  // id សំបុត្រដែលកំពុងគិតប្រាក់
   pt: ''                      // តម្រងតារាង ('' / 'moto' / 'car')
 };
-let db = null;                // ឧបករណ៍ភ្ជាប់ server (មានតែពេលបើកជា artifact លើ claude.ai)
+let sb = null;                // Supabase client (PostgreSQL) — មានតែពេល config.js បំពេញ
 let undoFn = null, toastTimer = null, dialogFn = null;
 
 /* ---------- ២. មុខងារជំនួយ ---------- */
@@ -127,23 +127,44 @@ function fee(type, ms, lost) {
   return f + (lost ? c.lost : 0);
 }
 
-/* ---------- ៤. ការរក្សាទុកទិន្នន័យ ----------
-   របៀប A — server (db): ពេលបើកជា artifact លើ claude.ai។ ទិន្នន័យចែករំលែក
-             រវាងឧបករណ៍ និងធ្វើបច្ចុប្បន្នភាពភ្លាមៗ (realtime)។
-   របៀប B — localStorage: ពេលបើកឯកសារផ្ទាល់ ឬគ្មាន server ក្នុង ១០ វិនាទី។
-             ទិន្នន័យនៅតែក្នុង browser នោះប៉ុណ្ណោះ។
-   ចង់ប្រើ Firebase / Supabase / API ផ្ទាល់ខ្លួន → កែតែ put(), del(), saveCfg()
-   និង connectServer() ខាងក្រោម។ */
+/* ---------- ៤. ការរក្សាទុកទិន្នន័យ — PostgreSQL (Supabase) ----------
+   • បើមាន supabaseUrl + supabaseAnonKey ក្នុង js/config.js → ប្រើ PostgreSQL
+     - បុគ្គលិកត្រូវ Login (email + ពាក្យសម្ងាត់) ដែលបង្កើតក្នុង Supabase
+     - ទិន្នន័យចែករំលែកគ្រប់ឧបករណ៍ និងធ្វើបច្ចុប្បន្នភាពភ្លាមៗ (Realtime)
+   • បើគ្មាន → ប្រើ localStorage (ទិន្នន័យនៅតែក្នុង browser នេះ)
+
+   តារាង PostgreSQL (មើល supabase/schema.sql)៖
+     tickets  (id, code, type, plate, note, in_at, out_at, status, fee, lost, ...)
+     settings (id = 1, data jsonb)  */
+
+const CFG = window.PARKING_CONFIG || {};
 
 function note(msg) { $('#note').textContent = msg || ''; }
 function setMode(txt, online) { $('#mode').textContent = txt; $('#dot').classList.toggle('off', !online); }
 
 function fail(e) {
-  const why = e?.code === 'invalid_argument' ? 'អ្នកមិនមានសិទ្ធិកែប្រែទិន្នន័យ'
-            : e?.code === 'quota_exceeded'   ? 'ទិន្នន័យពេញ — សូមលុបប្រវត្តិចាស់'
-            : (e?.message || 'បញ្ហាបណ្តាញ');
-  note('មិនអាចរក្សាទុកបានទេ៖ ' + why);
+  const m = String(e?.message || e || '');
+  const why = /JWT|auth|permission|policy/i.test(m) ? 'សូម Login ម្ដងទៀត ឬគ្មានសិទ្ធិ'
+            : /fetch|network/i.test(m)             ? 'មិនមានអ៊ីនធឺណិត'
+            : m || 'បញ្ហាមិនស្គាល់';
+  note('មិនអាចរក្សាទុកក្នុង PostgreSQL បានទេ៖ ' + why);
 }
+
+// បំប្លែងរវាងទម្រង់ JavaScript (ms) និងជួរ PostgreSQL (timestamptz)
+const toRow = o => ({
+  id: o.id, code: o.code, type: o.type,
+  plate: o.plate || null, note: o.note || null,
+  in_at: new Date(o.inAt).toISOString(),
+  out_at: o.outAt ? new Date(o.outAt).toISOString() : null,
+  status: o.status, fee: Math.round(o.fee || 0), lost: !!o.lost
+});
+const fromRow = r => ({
+  id: r.id, code: r.code, type: r.type,
+  plate: r.plate || '', note: r.note || '',
+  inAt: Date.parse(r.in_at),
+  outAt: r.out_at ? Date.parse(r.out_at) : null,
+  status: r.status, fee: r.fee || 0, lost: !!r.lost
+});
 
 function saveLocal() {
   try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ t: all(), cfg: S.cfg })); } catch (e) { /* browser បិទ storage */ }
@@ -158,82 +179,130 @@ function loadLocal() {
   } catch (e) { /* ទិន្នន័យខូច — ចាប់ផ្តើមទទេ */ }
 }
 
-// រក្សាទុក ឬកែសំបុត្រមួយ — បង្ហាញលើអេក្រង់ភ្លាមសិន (optimistic) រួចទើបផ្ញើទៅ server
+// រក្សាទុក ឬកែសំបុត្រមួយ — បង្ហាញលើអេក្រង់ភ្លាមសិន រួចទើបផ្ញើទៅ PostgreSQL
 async function put(o) {
   S.t.set(o.id, o);
   render();
-  if (db) { try { await db.collection('tickets').doc(o.id).set(o); } catch (e) { fail(e); } }
-  else saveLocal();
+  if (sb) {
+    const { error } = await sb.from('tickets').upsert(toRow(o));
+    if (error) fail(error);
+  } else saveLocal();
 }
 // លុបសំបុត្រមួយ
 async function del(id) {
   S.t.delete(id);
   render();
-  if (db) { try { await db.collection('tickets').doc(id).delete(); } catch (e) { fail(e); } }
-  else saveLocal();
+  if (sb) {
+    const { error } = await sb.from('tickets').delete().eq('id', id);
+    if (error) fail(error);
+  } else saveLocal();
 }
 // រក្សាទុកការកំណត់តម្លៃ
 async function saveCfg() {
   render();
-  if (db) { try { await db.doc('config/main').set(S.cfg); } catch (e) { fail(e); } }
-  else saveLocal();
+  if (sb) {
+    const { error } = await sb.from('settings').upsert({ id: 1, data: S.cfg, updated_at: new Date().toISOString() });
+    if (error) fail(error);
+  } else saveLocal();
 }
 
-function useLocalMode() {
+function useLocalMode(msg) {
   S.mode = 'local';
   loadLocal();
   setMode('ក្នុងឧបករណ៍នេះ', false);
-  note('កំពុងប្រើក្នុងកម្មវិធីរុករកនេះតែប៉ុណ្ណោះ — ទិន្នន័យមិនចែករំលែកទៅឧបករណ៍ផ្សេងទេ។');
+  note(msg || 'មិនទាន់ភ្ជាប់ PostgreSQL — ទិន្នន័យរក្សាទុកតែក្នុង browser នេះ។ បំពេញ js/config.js ដើម្បីភ្ជាប់។');
   render();
 }
 
-// បើ server មិនឆ្លើយក្នុង ១០ វិនាទី → ប្តូរទៅ localStorage
-const connectTimer = setTimeout(() => {
-  if (S.mode === 'wait') useLocalMode();
-  else if (S.mode === 'db' && !S.ok) note('មិនទាន់ភ្ជាប់ទិន្នន័យបាន — កំពុងព្យាយាម...');
-}, 10000);
+// ទាញទិន្នន័យពី PostgreSQL៖ យានកំពុងផ្ញើទាំងអស់ + សំបុត្រ ៩០ ថ្ងៃចុងក្រោយ + ការកំណត់
+async function loadServer() {
+  setMode('កំពុងទាញទិន្នន័យ...', false);
+  const since = new Date(Date.now() - 90 * 864e5).toISOString();
+  const [parkedQ, recentQ, cfgQ] = await Promise.all([
+    sb.from('tickets').select('*').eq('status', 'in'),
+    sb.from('tickets').select('*').gte('in_at', since).order('in_at', { ascending: false }).limit(5000),
+    sb.from('settings').select('data').eq('id', 1).maybeSingle()
+  ]);
+  const err = parkedQ.error || recentQ.error || cfgQ.error;
+  if (err) { fail(err); setMode('មានបញ្ហា', false); return; }
 
-async function connectServer() {
-  await 0;   // រង់ចាំឲ្យ script ទាំងមូលដំណើរការចប់សិន
-  let d = null;
-  try { d = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { /* គ្មាន server */ }
-
-  if (!d) { clearTimeout(connectTimer); if (S.mode === 'wait') useLocalMode(); return; }
-  if (S.mode === 'local') return;
-
-  db = d;
+  const m = new Map();
+  for (const r of [...recentQ.data, ...parkedQ.data]) m.set(r.id, fromRow(r));
+  S.t = m;
+  if (cfgQ.data) S.cfg = mergeCfg(cfgQ.data.data);
   S.mode = 'db';
-  let parkedDocs = [], recentDocs = [];
+  note('');
+  render();
+  if (location.hash === '#settings') renderSettings();
+}
 
-  // រួមបញ្ចូលលទ្ធផលពីសំណួរទាំងពីរ ទៅក្នុង S.t
-  const sync = () => {
-    const m = new Map();
-    for (const x of [...recentDocs, ...parkedDocs]) {
-      const v = x.data();
-      if (v) m.set(x.id, { ...v, id: x.id });
-    }
-    S.t = m;
-    render();
-  };
-  const onFirstData = snap => {
-    if (!snap.metadata.fromCache && !S.ok) {
-      S.ok = true; clearTimeout(connectTimer); note('');
-      setMode('បានភ្ជាប់ · រក្សាទុកស្វ័យប្រវត្តិ', true);
-    }
-  };
-  const onError = e => {
-    clearTimeout(connectTimer); setMode('ផ្ដាច់', false);
-    note('ការភ្ជាប់ទិន្នន័យបានបញ្ឈប់ (' + (e?.code || 'error') + ')។ សូមបើកទំព័រម្ដងទៀត។');
-  };
+// Realtime៖ ពេលឧបករណ៍ផ្សេងបន្ថែម/កែ/លុប → អេក្រង់នេះធ្វើបច្ចុប្បន្នភាពភ្លាម
+function subscribe() {
+  sb.channel('parking-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, p => {
+      if (p.eventType === 'DELETE') S.t.delete(p.old.id);
+      else S.t.set(p.new.id, fromRow(p.new));
+      render();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, p => {
+      if (p.new && p.new.data) { S.cfg = mergeCfg(p.new.data); render(); }
+    })
+    .subscribe(status => {
+      if (status === 'SUBSCRIBED') setMode('PostgreSQL · Realtime', true);
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setMode('Realtime ផ្ដាច់ — ចុច F5', false);
+    });
+}
 
-  // ស្តាប់ការផ្លាស់ប្តូរ realtime៖
-  // (១) យានទាំងអស់ដែលកំពុងផ្ញើ  (២) សំបុត្រ ១០០០ ចុងក្រោយសម្រាប់របាយការណ៍  (៣) ការកំណត់
-  db.collection('tickets').where('status', '==', 'in')
-    .onSnapshot(s => { parkedDocs = s.docs; onFirstData(s); sync(); }, onError);
-  db.collection('tickets').orderBy('inAt', 'desc').limit(1000)
-    .onSnapshot(s => { recentDocs = s.docs; sync(); }, onError);
-  db.doc('config/main')
-    .onSnapshot(s => { if (s.exists) { S.cfg = mergeCfg(s.data()); render(); } }, onError);
+// ផ្ទាំង Login
+function showLogin(show) {
+  $('#login').classList.toggle('hide', !show);
+  $('#logout').classList.toggle('hide', show);
+  if (show) { setTimeout(() => $('#lEmail').focus(), 50); }
+}
+$('#fLogin').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('#lBtn');
+  btn.disabled = true; $('#lErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('#lEmail').value.trim(),
+    password: $('#lPass').value
+  });
+  btn.disabled = false;
+  if (error) $('#lErr').textContent = /invalid/i.test(error.message)
+    ? 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ'
+    : 'Login មិនបាន៖ ' + error.message;
+};
+$('#logout').onclick = () => ask('ចាកចេញពីគណនី?', () => sb.auth.signOut());
+
+// ចាប់ផ្តើម៖ ពិនិត្យ config → បង្កើត client → រង់ចាំ Login
+async function start() {
+  if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) { useLocalMode(); return; }
+  if (!window.supabase || !window.supabase.createClient) {
+    useLocalMode('ផ្ទុកបណ្ណាល័យ Supabase មិនបាន (គ្មានអ៊ីនធឺណិត?) — កំពុងប្រើ browser នេះជំនួស។');
+    return;
+  }
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+  S.mode = 'wait';
+  render();
+
+  // INITIAL_SESSION / SIGNED_IN / SIGNED_OUT
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session && !S.started) {
+      S.started = true;
+      $('#who').textContent = session.user.email;
+      showLogin(false);
+      // រង់ចាំបន្តិច ដើម្បីកុំហៅ Supabase ពីក្នុង callback ផ្ទាល់
+      setTimeout(() => { loadServer(); subscribe(); }, 0);
+    } else if (!session) {
+      S.started = false;
+      sb.removeAllChannels();
+      S.t = new Map(); S.sel = null;
+      $('#who').textContent = '';
+      setMode('សូម Login', false);
+      render();
+      showLogin(true);
+    }
+  });
 }
 
 /* ---------- ៥. Toast និង Dialog ---------- */
@@ -459,7 +528,7 @@ $('#fIn').onsubmit = e => {
   while (parked().some(o => o.code === code));
 
   const ticket = { id: code + '-' + now.toString(36), code, type: t, plate, note: nt, inAt: now, status: 'in', fee: 0, lost: false };
-  if (S.mode !== 'local') note('');
+  if (S.mode === 'db') note('');
   put(ticket);
 
   $('#plate').value = ''; $('#nt').value = ''; $('#plate').focus();
@@ -592,5 +661,5 @@ setInterval(() => {
 
 route();
 render();
-connectServer();
+start();
 })();

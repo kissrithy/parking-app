@@ -7,6 +7,8 @@ parking-app/
 ├── index.html      រចនាសម្ព័ន្ធទំព័រ (HTML) + SVG icons
 ├── css/style.css   រចនាប័ទ្ម ពណ៌ (light/dark) និង responsive
 ├── js/app.js       តក្កវិជ្ជា៖ គណនាតម្លៃ រក្សាទុក បង្ហាញ ព្រឹត្តិការណ៍
+├── js/config.js    Supabase URL + anon key (ការភ្ជាប់ PostgreSQL)
+├── supabase/schema.sql  តារាង PostgreSQL, សុវត្ថិភាព, Realtime, view ចំណូល
 └── README.md
 ```
 
@@ -33,12 +35,27 @@ parking-app/
 | មាន `cap` | ថ្ងៃពេញ × `cap` + ម៉ោងសល់ (មិនលើស `cap`) |
 | បាត់សំបុត្រ | + `lost` |
 
-## ការរក្សាទុកទិន្នន័យ / Data storage
-- **ឯកសារនេះ (standalone):** ប្រើ `localStorage` — ទិន្នន័យនៅក្នុង browser នៃកុំព្យូទ័រនោះ។
-  កុំលុប browsing data ពេលប្រើពិត។ គួរចម្លង CSV ទុករាល់ថ្ងៃ។
-- **ចង់ចែករំលែកច្រើនឧបករណ៍:** កែ ៤ មុខងារក្នុង `js/app.js` ផ្នែក ៤៖
-  `put()`, `del()`, `saveCfg()`, `connectServer()` ឲ្យហៅ Firebase Firestore / Supabase / API ផ្ទាល់ខ្លួន។
-  ផ្នែកផ្សេងទៀតមិនចាំបាច់កែទេ។
+## ការភ្ជាប់ PostgreSQL (Supabase) / Connect PostgreSQL
+GitHub Pages ដំណើរការតែឯកសារ static ដូច្នេះកម្មវិធីភ្ជាប់ PostgreSQL តាមរយៈ **Supabase**
+(PostgreSQL hosting ឥតគិតថ្លៃ មាន API, Login និង Realtime)។
+
+1. បង្កើតគណនី និង **New project** នៅ https://supabase.com (ជ្រើស region **Singapore**)
+2. **SQL Editor → New query** → បិទភ្ជាប់ `supabase/schema.sql` ទាំងមូល → **Run**
+3. **Authentication → Users → Add user** → បង្កើតគណនីបុគ្គលិក (email + password, ធីក Auto confirm)
+4. **Authentication → Sign In / Providers** → បិទ **Allow new users to sign up** (កុំឲ្យអ្នកខាងក្រៅចុះឈ្មោះ)
+5. **Project Settings → API** → ចម្លង **Project URL** និង **anon public key** ទៅក្នុង `js/config.js`
+6. Commit + push → GitHub Pages ធ្វើបច្ចុប្បន្នភាពក្នុង 1–2 នាទី
+
+| តារាង | ខ្លឹមសារ |
+|---|---|
+| `tickets` | សំបុត្រមួយជួរក្នុងមួយការផ្ញើ (ម៉ោងចូល/ចេញ ប្រាក់ បាត់សំបុត្រ បុគ្គលិក) |
+| `settings` | តម្លៃ និងចំណុះ (jsonb, id = 1) |
+| `daily_revenue` (view) | ចំណូលប្រចាំថ្ងៃតាមប្រភេទ (ម៉ោងកម្ពុជា) |
+
+សុវត្ថិភាព៖ Row Level Security អនុញ្ញាតតែអ្នកដែល Login ទេ។ `anon key` ដាក់ក្នុង GitHub បាន
+ប៉ុន្តែ **កុំដាក់ `service_role` key** ឬពាក្យសម្ងាត់ database ក្នុង repo ជាដាច់ខាត។
+
+បើ `js/config.js` ទុកទទេ កម្មវិធីប្រើ `localStorage` (ទិន្នន័យនៅតែក្នុង browser នោះ)។
 
 ## ប្តូររូបរាង / Customise
 - ពណ៌មេ៖ `--yel` ក្នុង `css/style.css`
