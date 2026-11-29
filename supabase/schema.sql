@@ -29,7 +29,7 @@ create unique index if not exists tickets_code_parked_uq on public.tickets (code
 
 -- ធ្វើបច្ចុប្បន្នភាព updated_at ស្វ័យប្រវត្តិ
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
+language plpgsql set search_path = '' as $$ begin new.updated_at := now(); return new; end $$;
 drop trigger if exists tickets_touch on public.tickets;
 create trigger tickets_touch before update on public.tickets
   for each row execute function public.touch_updated_at();
